@@ -5,7 +5,7 @@ import { ImagePlus, Plus, X } from "lucide-react";
 import { categories, type Category } from "@/lib/data";
 import { khaossDb, supabase } from "@/lib/supabase/client";
 
-const imageBucket = "product-images";
+const imageBucket = "products";
 const initialForm = {
 	name: "",
 	slug: "",
