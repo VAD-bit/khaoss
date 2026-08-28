@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ImagePlus, Plus, X } from "lucide-react";
 import { categories, type Category } from "@/lib/data";
-import { supabase } from "@/lib/supabase/client";
+import { khaossDb, supabase } from "@/lib/supabase/client";
 
 const imageBucket = "product-images";
 const initialForm = {
@@ -50,7 +50,7 @@ export function ProductFormModal({ onClose }: { onClose: () => void }) {
 			return;
 		}
 
-		const { data: product, error: productError } = await supabase.from("products").insert({ name: form.name.trim(), slug: form.slug.trim(), description: form.description.trim() || null, price_usd: price, category: form.category, sizes: form.sizes, stock, featured: form.featured, brand: form.brand.trim() || "KHAOSS" }).select("id").single();
+		const { data: product, error: productError } = await khaossDb.from("products").insert({ name: form.name.trim(), slug: form.slug.trim(), description: form.description.trim() || null, price_usd: price, category: form.category, sizes: form.sizes, stock, featured: form.featured, brand: form.brand.trim() || "KHAOSS" }).select("id").single();
 		if (productError || !product) {
 			setFeedback({ type: "error", text: productError?.message || "No pudimos crear el producto." });
 			setLoading(false);
@@ -71,7 +71,7 @@ export function ProductFormModal({ onClose }: { onClose: () => void }) {
 		}
 
 		if (imageRows.length) {
-			const { error: imageError } = await supabase.from("product_images").insert(imageRows);
+			const { error: imageError } = await khaossDb.from("product_images").insert(imageRows);
 			if (imageError) {
 				setFeedback({ type: "error", text: `Producto creado, pero no se pudieron registrar las imágenes: ${imageError.message}` });
 				setLoading(false);
