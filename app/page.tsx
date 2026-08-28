@@ -1,69 +1,11 @@
-import Image from "next/image";
-
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
-}
+"use client";
+import Link from "next/link";
+import { ArrowRight, MapPin } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Header } from "@/components/Header";
+import { Hero } from "@/components/Hero";
+import { ProductCard } from "@/components/ProductCard";
+import { Footer } from "@/components/Footer";
+import { supabase } from "@/lib/supabase/client";
+import type { Product } from "@/lib/data";
+export default function Home() { const [products, setProducts] = useState<Product[]>([]); const [rate, setRate] = useState<number | null>(null); useEffect(() => { if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return; Promise.all([supabase.from("products").select("*, product_images(*)").eq("featured", true).limit(4), supabase.from("settings").select("value").eq("key", "exchange_rate").single()]).then(([productResult, settingResult]) => { setProducts((productResult.data || []) as Product[]); const value = Number(settingResult.data?.value); setRate(Number.isFinite(value) ? value : null); }); }, []); return <><Header /><main><Hero /><section className="px-5 py-16 lg:px-8 lg:py-24"><div className="mx-auto max-w-[1240px]"><div className="mb-9 flex items-end justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-[var(--lime)]">Selección KHAOSS</p><h2 className="display mt-2 text-5xl font-bold uppercase leading-none md:text-7xl">Featured pieces</h2></div><Link href="/catalogo" className="hidden items-center gap-2 text-[11px] font-bold uppercase tracking-[.15em] text-[var(--muted)] hover:text-white sm:flex">Ver todo <ArrowRight size={15} /></Link></div>{products.length ? <div className="grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">{products.map((product) => <ProductCard key={product.id} product={product} rate={rate} />)}</div> : <div className="border border-[var(--line)] py-20 text-center text-sm text-[var(--muted)]">Configura Supabase para cargar tus piezas destacadas.</div>}</div></section><section id="la-tienda" className="border-y border-[var(--line)] bg-[var(--purple)] px-5 py-16 lg:px-8"><div className="mx-auto grid max-w-[1240px] items-center gap-12 lg:grid-cols-[1fr_1fr]"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-[var(--lime)]">KHAOSS en Maracay</p><h2 className="display mt-3 text-6xl font-black uppercase leading-[.85] md:text-8xl">Tu estilo.<br />Sin permiso.</h2></div><div className="border-l border-[var(--line)] pl-6"><div className="mb-8 flex items-center gap-3 text-sm"><MapPin size={17} className="text-[var(--lime)]" /> Tienda física · Maracay, Aragua</div><p className="max-w-md text-sm leading-7 text-[var(--muted)]">Streetwear original para vestir tu día con intención. Visítanos en tienda o recibe tu pedido en cualquier parte de Venezuela.</p><Link href="/catalogo" className="mt-8 inline-flex items-center gap-3 rounded-full bg-white px-6 py-3 text-xs font-bold uppercase tracking-[.12em] text-black">Ver catálogo <ArrowRight size={16} /></Link></div></div></section></main><Footer /></>; }

@@ -1,0 +1,3 @@
+import Link from "next/link";
+import { STORE_CONFIG } from "@/lib/config";
+export function Footer() { return <footer className="border-t border-[var(--line)] px-5 py-10 lg:px-8"><div className="mx-auto flex max-w-[1240px] flex-col justify-between gap-6 md:flex-row md:items-end"><div><p className="display text-2xl font-bold uppercase">KHAOSS™</p><p className="mt-2 text-xs text-[var(--muted)]">Maracay, Estado Aragua · Venezuela</p></div><div className="flex gap-6 text-[11px] font-bold uppercase tracking-[.15em] text-[var(--muted)]"><Link href="/catalogo">Catálogo</Link><a href={STORE_CONFIG.instagramUrl}>Instagram</a><Link href="/carrito">Carrito</Link></div></div></footer>; }

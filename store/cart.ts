@@ -1,0 +1,7 @@
+"use client";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import type { Product } from "@/lib/data";
+export type CartItem = Product & { quantity: number; size: string; imageUrl: string };
+type CartState = { items: CartItem[]; addItem: (product: Product, size?: string, imageUrl?: string) => void; removeItem: (id: string, size: string) => void; updateQuantity: (id: string, size: string, quantity: number) => void; getTotal: () => number; clearCart: () => void };
+export const useCart = create<CartState>()(persist((set, get) => ({ items: [], addItem: (product, size = product.sizes[0] || "Única", imageUrl = "") => set((state) => { const existing = state.items.find((item) => item.id === product.id && item.size === size); return { items: existing ? state.items.map((item) => item === existing ? { ...item, quantity: item.quantity + 1 } : item) : [...state.items, { ...product, size, imageUrl, quantity: 1 }] }; }), removeItem: (id, size) => set((state) => ({ items: state.items.filter((item) => !(item.id === id && item.size === size)) })), updateQuantity: (id, size, quantity) => set((state) => ({ items: quantity > 0 ? state.items.map((item) => item.id === id && item.size === size ? { ...item, quantity } : item) : state.items.filter((item) => !(item.id === id && item.size === size)) })), getTotal: () => get().items.reduce((total, item) => total + Number(item.price_usd) * item.quantity, 0), clearCart: () => set({ items: [] }) }), { name: "khaoss-cart" }));
