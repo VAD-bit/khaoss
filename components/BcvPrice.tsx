@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { fetchBcvRate } from "@/lib/bcv";
-import { formatBs } from "@/lib/config";
+import { formatBs, STORE_CONFIG } from "@/lib/config";
 
 export function BcvPrice({ usd, fallbackRate }: { usd: number; fallbackRate: number | null }) {
-	const [rate, setRate] = useState<number | null>(fallbackRate);
+	const [rate, setRate] = useState<number | null>(fallbackRate ?? STORE_CONFIG.exchangeRate);
 	const [live, setLive] = useState(false);
 
 	useEffect(() => {
